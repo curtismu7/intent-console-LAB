@@ -23,7 +23,7 @@ code { font-family: var(--font-mono); font-size: var(--font-size-2xs); }
 .shell-nav a.tab-featured::before { content: "★" / ""; margin-right: 6px; }
 .shell-bar .shell-right { margin-left: auto; } /* TopMenu renders .top-menu.shell-right; its own layout stays */
 @media (max-width: 600px) { .shell-bar { gap: 10px; padding: 10px 16px; } .shell-nav { order: 3; flex-basis: 100%; flex-wrap: wrap; } }
-/* Page frame (section 3): one centred 1100px column; the simulation banner is its first child. */
+/* Page frame (section 3): one centred 1100px column; the intro is its first child. */
 .page { max-width: 1600px; margin: 0 auto; padding: 4px 0 32px; }
 .page-head { margin: 12px 0; }
 .intro { margin: 0; max-width: 70ch; color: var(--th-text-muted); font-size: var(--font-size-sm); line-height: 1.45; }
@@ -39,7 +39,7 @@ button:focus-visible { outline: 2px solid var(--th-status-info); outline-offset:
 .track__now p { margin: 0; font-size: var(--font-size-base); line-height: 1.5; }
 .keys { color: var(--th-text-muted); font-size: var(--font-size-2xs); }
 .app-error { padding: 16px; color: var(--th-accent); }
-/* Presenter mode: less chrome, bigger talk track. The simulation banner stays. */
+/* Presenter mode: less chrome, bigger talk track. The mode modal is not affected. */
 .app--presenter .track__now h2, .track__now h3 { font-size: var(--font-size-xl); }
 .app--presenter .track__now p { font-size: var(--font-size-lg); line-height: 1.55; }
 .views { display: flex; gap: 8px; margin: 8px 0; } .views button[aria-pressed="true"] { border-color: var(--th-accent); font-weight: 700; }
@@ -131,8 +131,7 @@ button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-deep
 .search code[data-testid="kql"] { overflow-wrap: anywhere; white-space: pre-wrap; }
 .search input[type="text"] { min-width: 0; flex: 1 1 12ch; }
 
-/* Real mode: the gateway's banner edge, the observed hop chip and the quoted gateway detail use the warning tokens so real never looks like the lab's own mock trail. */
-.banner-real { border-left-color: var(--status-warn); }
+/* Real mode: the observed hop chip and the quoted gateway detail use the warning tokens so real never looks like the lab's own mock trail. */
 .chip-real, .chip-observed { border-color: var(--status-warn); color: var(--status-warn); }
 .chip-deny { border-color: var(--danger-text); color: var(--danger-text); }
 .real-detail { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--status-warn); background: var(--th-bg-inset); font-size: var(--font-size-sm); }

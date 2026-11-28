@@ -1,5 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 
+// The Real-or-mock modal remembers its dismissal in sessionStorage for the browser session; every test starts a fresh one.
+afterEach(() => { try { sessionStorage.clear(); } catch { /* storage blocked */ } });
+
 // React Flow measures the DOM; jsdom has no layout, so give it the few browser APIs it reads.
 class RO { observe() {} unobserve() {} disconnect() {} }
 globalThis.ResizeObserver = globalThis.ResizeObserver || RO;

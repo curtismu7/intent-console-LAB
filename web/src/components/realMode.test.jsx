@@ -51,7 +51,7 @@ describe("Story landing tab (UI-RELAYOUT-PATTERN)", () => {
   it("renders numbered sections in narrative order with the pattern classes", async () => {
     stubFetch();
     render(<App />);
-    await screen.findByTestId("banner");
+    await screen.findByTestId("intro");
     const story = screen.getByTestId("tab-story");
     expect(story).toHaveClass("story");
     const nums = [...story.querySelectorAll(".step-num")].map((el) => el.textContent);
@@ -68,7 +68,7 @@ describe("Story landing tab (UI-RELAYOUT-PATTERN)", () => {
     const user = userEvent.setup();
     stubFetch();
     render(<App />);
-    await screen.findByTestId("banner");
+    await screen.findByTestId("intro");
     await user.click(screen.getByRole("link", { name: "Facts & Talk" }));
     expect(screen.getByTestId("tab-facts").querySelector(".duo")).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Facts — what is measured, what is not" })).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe("mode switch reloads all data (rule 19)", () => {
     const user = userEvent.setup();
     const calls = stubFetch();
     render(<App />);
-    await screen.findByTestId("banner");
+    await screen.findByTestId("intro");
     const before = { mode: calls.mode, info: calls.info, intents: calls.intents, cfg: calls.appConfig };
     await user.selectOptions(screen.getByTestId("mode-select"), "real");
     await waitFor(() => expect(calls.mode).toBe(before.mode + 1));
@@ -94,7 +94,7 @@ describe("mode switch reloads all data (rule 19)", () => {
     const user = userEvent.setup();
     stubFetch({ modeStatus: 409 });
     render(<App />);
-    await screen.findByTestId("banner");
+    await screen.findByTestId("intro");
     await user.selectOptions(screen.getByTestId("mode-select"), "real");
     expect(await screen.findByTestId("app-error")).toHaveTextContent(/real_not_configured|set the gateway settings/i);
   });
@@ -121,7 +121,7 @@ describe("real-mode resolve result", () => {
     const user = userEvent.setup();
     stubFetch({ resolveBody: { ...realResult, ...over } });
     render(<App />);
-    await screen.findByTestId("banner");
+    await screen.findByTestId("intro");
     await user.click(screen.getByTestId("resolve-run"));
     await screen.findByTestId("resolve-result");
   }

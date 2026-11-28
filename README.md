@@ -64,7 +64,7 @@ If the port is taken:
 
 ## Tabs
 
-**Intents** (the console-shaped CRUD table: exemplars, twins, Patterns, Acts chip, Floor, validation status with warnings; the per-app selection checkboxes), **Resolve** (the app's `modelAIIntentConfig` — IntentIDs, encoder URL, TimeoutMS, FailClosed — and the probe: action text in, per-intent scores, the decision trail, ALLOW/DENY), **Encoder** (the KServe v2 `model_info` shape and a live infer against the lab's own sidecar route, first values shown), **Diagram** (ReactFlow, movable boxes, Simulate, Reset, speed control: one action from text to decision), **Facts & Talk** (every claim with its measured/UNVERIFIED status, the six scenarios, the talk track). Presenter mode (key `P`) keeps the banner.
+**Intents** (the console-shaped CRUD table: exemplars, twins, Patterns, Acts chip, Floor, validation status with warnings; the per-app selection checkboxes), **Resolve** (the app's `modelAIIntentConfig` — IntentIDs, encoder URL, TimeoutMS, FailClosed — and the probe: action text in, per-intent scores, the decision trail, ALLOW/DENY), **Encoder** (the KServe v2 `model_info` shape and a live infer against the lab's own sidecar route, first values shown), **Diagram** (ReactFlow, movable boxes, Simulate, Reset, speed control: one action from text to decision), **Facts & Talk** (every claim with its measured/UNVERIFIED status, the six scenarios, the talk track). Presenter mode (key `P`) keeps the Mock/Real modal.
 
 ## Surface
 
