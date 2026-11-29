@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import App from "./App";
 
 // The Real-or-mock modal (shared mode-modal) replaced the simulation banner: it opens on MOCK or REAL with the lab's own line, closes on Got it,
-// stays away for the rest of the browser session, comes back when the mode changes, and the old banner elements are gone.
+// stays away for the rest of the browser session, comes back when the mode changes, and the old banner elements are gone. It shows nothing while the mode is unknown.
 const config = { Disabled: false, IntentIDs: [], Encoder: { URL: "http://127.0.0.1:7825/encoder", TimeoutMS: 2000, FailClosed: true } };
 function stubFetch(mode) {
   let current = mode;
@@ -63,5 +63,14 @@ describe("the Real-or-mock modal", () => {
     fireEvent.click(await screen.findByTestId("mode-modal-ok"));
     await user.selectOptions(screen.getByTestId("mode-select"), "real");
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
+  });
+
+  it("shows no modal while the mode is unknown: /api/info failing leaves it closed", async () => {
+    stubFetch("mock");
+    const ok = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (url, opts) => (url === "/api/info" ? { ok: false, status: 500, json: async () => { throw new Error("down"); } } : ok(url, opts)));
+    render(<App />);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 });

@@ -12,10 +12,11 @@ import VerifyMark from "./components/VerifyMark.jsx";
 import { workspaceId } from "./workspace";
 
 // The Real-or-mock modal (shared mode-modal) replaces the simulation banner; the intro paragraph that sat under it stays on the page.
+// `mode={null}` until /api/info answers (and if it fails): nothing is shown rather than a wrong MOCK.
 // The server still sends `banner` / `realBanner` in /api/scenarios (a server test pins them); the page no longer reads them.
 const MODE_LINES = {
   mock: "SIMULATION: the intent table, encoder and diagram are mock/stand-in (a hashed character-trigram vector, not a trained model) and the mock engine is lab-invented. In Real mode only the decision comes from the tenant's live AI Gateway.",
-  real: "REAL MODE: each Resolve probe is sent to the tenant's live AI Gateway and the verdict shown is the gateway's own (allow, agent refusal, AI Guard block). The intent table, the encoder probe and the diagram are still simulations.",
+  real: "REAL MODE: each Resolve probe is sent to the tenant's live AI Gateway and the verdict shown is the gateway's own (allow, agent refusal, AI Guard block); the lab's own engine only shows a projection beside it. The intent table, the encoder probe and the diagram are still simulations.",
 };
 
 const TABS = [
@@ -178,7 +179,7 @@ export default function App() {
           </section>
         )}
       </main>
-      <ModeModal mode={info?.mode} lines={MODE_LINES} storageKey="icl-mode" />
+      <ModeModal mode={info ? info.mode : null} lines={MODE_LINES} storageKey="icl-mode" />
     </div>
   );
 }
