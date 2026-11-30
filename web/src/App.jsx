@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import TopMenu from "./top-menu/TopMenu.jsx";
-import Banner from "./components/Banner.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import IntentTable from "./components/IntentTable.jsx";
 import IntentForm from "./components/IntentForm.jsx";
 import Resolver from "./components/Resolver.jsx";
@@ -10,6 +10,14 @@ import TalkTrack from "./components/TalkTrack.jsx";
 import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 import { workspaceId } from "./workspace";
+
+// The Real-or-mock modal (shared mode-modal) replaces the simulation banner; the intro paragraph that sat under it stays on the page.
+// `mode={null}` until /api/info answers (and if it fails): nothing is shown rather than a wrong MOCK.
+// The server still sends `banner` / `realBanner` in /api/scenarios (a server test pins them); the page no longer reads them.
+const MODE_LINES = {
+  mock: "SIMULATION: the intent table, encoder and diagram are mock/stand-in (a hashed character-trigram vector, not a trained model) and the mock engine is lab-invented. In Real mode only the decision comes from the tenant's live AI Gateway.",
+  real: "REAL MODE: each Resolve probe is sent to the tenant's live AI Gateway and the verdict shown is the gateway's own (allow, agent refusal, AI Guard block); the lab's own engine only shows a projection beside it. The intent table, the encoder probe and the diagram are still simulations.",
+};
 
 const TABS = [
   { id: "story", label: "Story" },
@@ -122,7 +130,7 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <Banner story={story} mode={info?.mode} />
+        <p className="intro" data-testid="intro">{story.intro}</p>
         <p className="keys">Workspace {workspaceId()} · everything simulated · no tenant, no outbound network</p>
         {error && <p className="field-error" data-testid="app-error" role="alert">{error}</p>}
         {tab === "story" && (
@@ -171,6 +179,7 @@ export default function App() {
           </section>
         )}
       </main>
+      <ModeModal mode={info ? info.mode : null} lines={MODE_LINES} storageKey="icl-mode" />
     </div>
   );
 }

@@ -42,7 +42,7 @@ test('POST /api/mode: exact body only, 409 with the reason when real is not enab
     assert.equal(on.status, 200);
     const info = await (await fetch(`${url}/api/info`)).json();
     assert.equal(info.source, 'real');
-    assert.equal(info.simulated, true, 'real mode in this lab is still a simulation — the page keeps its banner');
+    assert.equal(info.simulated, true, 'real mode in this lab is still partly a simulation — the REAL line in the mode modal says what stays simulated');
     const back = await post(url, '/api/mode', { source: 'mock' });
     assert.equal((await back.json()).source, 'mock');
   }, { env: { INTC_MODE_REAL: '1' } });
