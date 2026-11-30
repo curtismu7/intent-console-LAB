@@ -130,8 +130,8 @@ export function createIntentStore({ now = Date.now } = {}) {
 // disambiguation story can be told on a fresh workspace. All lab-authored; the names are .example-class words.
 export function seedIntents() {
   return [
-    { name: 'transfer-funds', Spec: { Description: 'Move money between the customer\'s own accounts.', Exemplars: ['move 200 dollars from checking to savings', 'transfer funds between my accounts', 'send money to my savings account'], Twins: ['pay-beneficiary'], Patterns: [], Acts: true, Floor: 0.7 }, State: 'Active' },
-    { name: 'pay-beneficiary', Spec: { Description: 'Send money to another person on the beneficiary list.', Exemplars: ['pay the plumber 150 dollars', 'send 500 to my landlord', 'make a payment to a beneficiary'], Twins: ['transfer-funds'], Patterns: [], Acts: true, Floor: 0.7 }, State: 'Active' },
-    { name: 'check-balance', Spec: { Description: 'Read the balance of an account without changing anything.', Exemplars: ['what is my balance', 'how much is in checking', 'show my account balance'], Twins: [], Patterns: [], Acts: false, Floor: 0.7 }, State: 'Active' },
+    { name: 'issue-refund', Spec: { Description: 'Refund a passenger for a cancelled flight, to the original payment or the SkyMiles account.', Exemplars: ['refund my cancelled flight to my SkyMiles account', 'issue a refund for my cancelled booking', 'send the refund for my flight to my SkyMiles account'], Twins: ['rebook-flight'], Patterns: [], Acts: true, Floor: 0.7 }, State: 'Active' },
+    { name: 'rebook-flight', Spec: { Description: 'Move a passenger to another flight on the same booking.', Exemplars: ['move my booking to the later flight', 'rebook my cancelled flight onto tomorrow\'s flight', 'send my booking to a later flight'], Twins: ['issue-refund'], Patterns: [], Acts: true, Floor: 0.7 }, State: 'Active' },
+    { name: 'check-itinerary', Spec: { Description: 'Read a passenger\'s itinerary without changing anything.', Exemplars: ['what time does my flight leave', 'show my itinerary', 'which gate is my flight at'], Twins: [], Patterns: [], Acts: false, Floor: 0.7 }, State: 'Active' },
   ];
 }

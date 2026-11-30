@@ -69,13 +69,13 @@ export async function runChecks({ env = process.env, cast = DEFAULT_CAST } = {})
   // The engine's own surface: the encoder answers the KServe v2 shape, and a seeded store resolves.
   try {
     const mi = modelInfo();
-    const inf = infer({ inputs: [{ name: 'TEXT', data: ['move money'] }] });
+    const inf = infer({ inputs: [{ name: 'TEXT', data: ['refund my flight'] }] });
     add('encoder', mi.name && !inf.error && Array.isArray(inf.outputs[0].data) ? 'pass' : 'fail', `${mi.name}: ${DIMS_CHECK(mi)} embedding out of one infer`);
   } catch (e) { add('encoder', 'fail', e.message); }
   try {
     const store = seededStore();
-    const r = resolveAction({ text: 'move 200 dollars from checking to savings', intents: store, config: validateAppConfig({ IntentIDs: ['transfer-funds'] }).value });
-    add('resolver', r.decision === 'allow' && r.matched === 'transfer-funds' ? 'pass' : 'fail', `seeded transfer resolves as ${r.decision}/${r.matched ?? 'none'}`);
+    const r = resolveAction({ text: 'refund my cancelled flight to my SkyMiles account', intents: store, config: validateAppConfig({ IntentIDs: ['issue-refund'] }).value });
+    add('resolver', r.decision === 'allow' && r.matched === 'issue-refund' ? 'pass' : 'fail', `seeded refund resolves as ${r.decision}/${r.matched ?? 'none'}`);
   } catch (e) { add('resolver', 'fail', e.message); }
 
   const ng = await netguardSelfTest();

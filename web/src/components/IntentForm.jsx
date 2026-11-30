@@ -41,7 +41,7 @@ export default function IntentForm({ initial, onSave, onCancel }) {
         <textarea value={exemplars} onChange={(e) => setExemplars(e.target.value)} rows={3} data-testid="intent-exemplars" required />
       </label>
       <label>Twins — comma-separated intent names this one must be told apart from
-        <input value={twins} onChange={(e) => setTwins(e.target.value)} placeholder="e.g. transfer-funds" data-testid="intent-twins" />
+        <input value={twins} onChange={(e) => setTwins(e.target.value)} placeholder="e.g. issue-refund" data-testid="intent-twins" />
       </label>
       <label>Patterns — optional extra phrases (not scored, shown to the reviewer)
         <textarea value={patterns} onChange={(e) => setPatterns(e.target.value)} rows={2} data-testid="intent-patterns" />

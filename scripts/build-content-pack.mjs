@@ -26,7 +26,7 @@ export function buildPack() {
       { id: 'ai-intent', term: 'AI Intent', definition: 'A named purpose for an agent action, with example phrases (exemplars), a similarity floor, and twin intents it must be told apart from. Shapes from the Privilege console swagger (imodelAIIntent*); the lab\'s resolution engine over them is lab-invented.', aliases: ['intent'] },
       { id: 'twin-intents', term: 'Twin intents', definition: 'Two intents declared as confusable (Spec.Twins on both). The lab denies an action that lands over both floors within 0.05 of each other rather than guessing.', aliases: ['twins'] },
       { id: 'similarity-floor', term: 'Floor', definition: 'Spec.Floor: the minimum encoder similarity for an action to match an intent. Each intent carries its own.', aliases: ['threshold'] },
-      { id: 'fail-closed', term: 'Fail-closed', definition: 'Encoder.FailClosed on: when no intent matches, deny. Off (fail-open): allow with "no intent matched" — shown in the lab as a bad default for a payments app.', aliases: ['fail-open'] },
+      { id: 'fail-closed', term: 'Fail-closed', definition: 'Encoder.FailClosed on: when no intent matches, deny. Off (fail-open): allow with "no intent matched" — shown in the lab as a bad default for a refund app.', aliases: ['fail-open'] },
     ],
     sources: [
       { id: 'console-swagger', title: 'PingOne Privilege console swagger (imodelAIIntent*, modelAIIntent*)', url: 'https://console-swagger.invalid', kind: 'product-doc', use: 'The Spec/Status and per-app config shapes this lab simulates, measured on the console swagger 2026-11-18 (host not named here per the family safety rule).', status: 'read', checked: '2026-11-18' },

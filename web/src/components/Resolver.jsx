@@ -4,7 +4,7 @@ import Json from "./Json.jsx";
 // The resolution probe: action text in, the decision trail out. Shows the app's config (IntentIDs +
 // encoder), the per-intent scores, and the hops with the lab's own reading of each step.
 export default function Resolver({ intents, config, onConfigChange }) {
-  const [action, setAction] = React.useState("move 200 dollars from checking to savings");
+  const [action, setAction] = React.useState("refund my cancelled flight to my SkyMiles account");
   const [result, setResult] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(null);

@@ -11,7 +11,7 @@
     "decision": { "label": "The decision", "color": "red" }
   },
   "nodes": [
-    { "id": "action", "label": "Agent action (text)", "group": "agent", "x": 80, "y": 200, "sub": ["e.g. move 200 dollars from checking to savings"] },
+    { "id": "action", "label": "Agent action (text)", "group": "agent", "x": 80, "y": 200, "sub": ["e.g. refund my cancelled flight to my SkyMiles account"] },
     { "id": "config", "label": "modelAIIntentConfig", "group": "app", "x": 80, "y": 360, "sub": ["IntentIDs: which intents apply", "Encoder: URL, TimeoutMS, FailClosed"] },
     { "id": "select", "label": "Scope to selected intents", "group": "engine", "x": 300, "y": 280, "sub": ["empty IntentIDs = no intent resolution"] },
     { "id": "embed", "label": "Encoder: text to vector", "group": "encoder", "x": 300, "y": 120, "sub": ["KServe v2 wire", "lab stand-in: hashed trigrams"] },
@@ -36,12 +36,12 @@
     { "source": "floor", "target": "deny", "label": "all under floor, fail-closed", "dashed": true }
   ],
   "steps": [
-    { "title": "The action arrives", "what": "The agent's action is text: 'move 200 dollars from checking to savings'. It carries no intent label of its own — the purpose must be resolved.", "edges": [0] },
+    { "title": "The action arrives", "what": "The agent's action is text: 'refund my cancelled flight to my SkyMiles account'. It carries no intent label of its own — the purpose must be resolved.", "edges": [0] },
     { "title": "The app scopes the intents", "what": "modelAIIntentConfig lists which intents apply to this app. An app that selects none has no intent resolution at all: the lab denies it fail-closed.", "edges": [1, 2] },
     { "title": "The encoder embeds the text", "what": "The sidecar turns the text into a 384-dimension vector over the KServe v2 wire. The lab's model is a hashed character-trigram stand-in, not a trained encoder.", "edges": [3] },
     { "title": "Score against exemplars", "what": "The vector is compared with every exemplar of every in-scope intent; the best cosine similarity is the intent's score.", "edges": [4] },
     { "title": "Each Floor filters its own intent", "what": "A score under an intent's Spec.Floor takes that intent out. What floor the real product applies and how is UNVERIFIED — the lab's rule is stated on the trail.", "edges": [5, 10] },
-    { "title": "Twins are told apart", "what": "If the top two survivors are declared twins of each other and sit within 0.05, the lab refuses rather than guesses: money must not move on a coin flip.", "edges": [6, 7] },
-    { "title": "Acts decides the last step", "what": "The matched intent's Spec.Acts is the lab's stand-in for 'this intent authorizes action'. False (a describing intent like check-balance) denies a write-shaped action.", "edges": [8, 9] }
+    { "title": "Twins are told apart", "what": "If the top two survivors are declared twins of each other and sit within 0.05, the lab refuses rather than guesses: a refund must not go out on a coin flip.", "edges": [6, 7] },
+    { "title": "Acts decides the last step", "what": "The matched intent's Spec.Acts is the lab's stand-in for 'this intent authorizes action'. False (a describing intent like check-itinerary) denies a write-shaped action.", "edges": [8, 9] }
   ]
 }

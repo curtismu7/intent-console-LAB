@@ -85,7 +85,7 @@ test('CRUD: create with validation, duplicate 400/409, update refreshes status, 
     const ui = await up.json();
     assert.deepEqual(ui.intent.Spec.Twins, ['issue-refund']);
 
-    // Twin warning now that transfer-funds exists but shares no words
+    // Twin warning now that issue-refund exists but shares no words
     assert.ok(ui.intent.Status.Warnings.some((w) => /shares no words/.test(w)), JSON.stringify(ui.intent.Status.Warnings));
 
     const del = await fetch(`${url}/api/intents/book-flight`, { method: 'DELETE', headers: { origin: url } });
@@ -154,7 +154,7 @@ test('POST /api/resolve: the six scenario decisions come out as advertised, with
 test('the workspace keeps intents apart: a delete in one workspace does not touch another', async () => {
   await withServer(async (url) => {
     const H = { 'x-workspace': 'visitor-a' };
-    await fetch(`${url}/api/intents/check-balance`, { method: 'DELETE', headers: { origin: url, ...H } });
+    await fetch(`${url}/api/intents/check-itinerary`, { method: 'DELETE', headers: { origin: url, ...H } });
     const a = (await (await fetch(`${url}/api/intents`, { headers: H })).json());
     assert.deepEqual(a.intents.map((i) => i.ObjectMeta.Name).sort(), ['issue-refund', 'rebook-flight']);
     const b = (await (await fetch(`${url}/api/intents`, { headers: { 'x-workspace': 'visitor-b' } })).json());
