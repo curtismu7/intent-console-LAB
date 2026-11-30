@@ -10,6 +10,13 @@ test('every {{token}} in the story is defined in every vertical pack', () => {
   assert.ok(!JSON.stringify(buildStory(DEFAULT_CAST)).includes('{{'));
 });
 
+test('the doctor counts four vertical packs and the token check covers airlines', async () => {
+  const { runChecks } = await import('../src/doctor.js');
+  const v = (await runChecks({ env: {} })).find((c) => c.id === 'verticals');
+  assert.equal(v.level, 'pass');
+  assert.match(v.detail, /^4 vertical packs/);
+});
+
 test('docs/talk-track.md is exactly what the data generates (no drift)', () => {
   const doc = fs.readFileSync(new URL('../../docs/talk-track.md', import.meta.url), 'utf8');
   assert.equal(doc, renderTalkTrackMarkdown(DEFAULT_CAST));
