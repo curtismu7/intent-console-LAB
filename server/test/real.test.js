@@ -94,7 +94,7 @@ test('resolve in real mode: each measured shape becomes the mapped decision, wit
     [NBERROR, 'allow', 'ALLOW-GATEWAY-ERROR'],
   ]) {
     await withServer(async (url) => {
-      const res = await post(url, '/api/resolve', { action: 'move 200 dollars from checking to savings', intents: ['transfer-funds'] });
+      const res = await post(url, '/api/resolve', { action: 'refund my cancelled flight to my SkyMiles account', intents: ['issue-refund'] });
       assert.equal(res.status, 200);
       const j = await res.json();
       assert.equal(j.source, 'real');
@@ -117,7 +117,7 @@ test('resolve in real mode: each measured shape becomes the mapped decision, wit
 
 test('resolve in real mode records resolve-real in the workspace runs', async () => {
   await withServer(async (url) => {
-    await post(url, '/api/resolve', { action: 'move 200 dollars from checking to savings', intents: ['transfer-funds'] });
+    await post(url, '/api/resolve', { action: 'refund my cancelled flight to my SkyMiles account', intents: ['issue-refund'] });
     const runs = await (await fetch(`${url}/api/runs`)).json();
     const last = runs.runs.at(-1);
     assert.equal(last.action, 'resolve-real');
@@ -127,7 +127,7 @@ test('resolve in real mode records resolve-real in the workspace runs', async ()
 
 test('resolve in real mode: unreachable gateway answers structured JSON 502, never HTML', async () => {
   await withServer(async (url) => {
-    const res = await post(url, '/api/resolve', { action: 'move money', intents: ['transfer-funds'] });
+    const res = await post(url, '/api/resolve', { action: 'refund my flight', intents: ['issue-refund'] });
     assert.equal(res.status, 502);
     const j = await res.json();
     assert.equal(j.error, 'gateway_unreachable');
