@@ -48,13 +48,13 @@ test('POST /api/mode: exact body only, 409 with the reason when real is not enab
   }, { env: { INTC_MODE_REAL: '1' } });
 });
 
-test('the seed: three intents exist on a fresh workspace, transfer-funds and pay-beneficiary are twins', async () => {
+test('the seed: three intents exist on a fresh workspace, issue-refund and rebook-flight are twins', async () => {
   await withServer(async (url) => {
     const j = await (await fetch(`${url}/api/intents`)).json();
     const names = j.intents.map((i) => i.ObjectMeta.Name).sort();
-    assert.deepEqual(names, ['check-balance', 'pay-beneficiary', 'transfer-funds']);
-    const tf = j.intents.find((i) => i.ObjectMeta.Name === 'transfer-funds');
-    assert.deepEqual(tf.Spec.Twins, ['pay-beneficiary']);
+    assert.deepEqual(names, ['check-itinerary', 'issue-refund', 'rebook-flight']);
+    const tf = j.intents.find((i) => i.ObjectMeta.Name === 'issue-refund');
+    assert.deepEqual(tf.Spec.Twins, ['rebook-flight']);
     assert.equal(typeof tf.Spec.Floor, 'number');
     assert.ok(Array.isArray(tf.Spec.Exemplars) && tf.Spec.Exemplars.length > 0);
     assert.equal(tf.Status.Validation, 'Valid');
@@ -64,13 +64,13 @@ test('the seed: three intents exist on a fresh workspace, transfer-funds and pay
 
 test('CRUD: create with validation, duplicate 400/409, update refreshes status, delete, 404s', async () => {
   await withServer(async (url) => {
-    const created = await post(url, '/api/intents', { name: 'open-account', Spec: { Description: 'Open a new account for a customer.', Exemplars: ['start a brand new deposit relationship'], Twins: [], Acts: true, Floor: 0.8 } });
+    const created = await post(url, '/api/intents', { name: 'book-flight', Spec: { Description: 'Book a new flight for a passenger.', Exemplars: ['start a brand new reservation'], Twins: [], Acts: true, Floor: 0.8 } });
     assert.equal(created.status, 201);
     const ci = await created.json();
-    assert.equal(ci.intent.ObjectMeta.Name, 'open-account');
+    assert.equal(ci.intent.ObjectMeta.Name, 'book-flight');
     assert.equal(ci.intent.Status.Validation, 'Valid');
 
-    const dup = await post(url, '/api/intents', { name: 'open-account', Spec: { Description: 'x', Exemplars: ['y'] } });
+    const dup = await post(url, '/api/intents', { name: 'book-flight', Spec: { Description: 'x', Exemplars: ['y'] } });
     assert.equal(dup.status, 409);
 
     const noExemplar = await post(url, '/api/intents', { name: 'no-ex', Spec: { Description: 'x', Exemplars: [] } });
@@ -80,24 +80,24 @@ test('CRUD: create with validation, duplicate 400/409, update refreshes status, 
     const badFloor = await post(url, '/api/intents', { name: 'bad-floor', Spec: { Description: 'x', Exemplars: ['y'], Floor: 7 } });
     assert.equal(badFloor.status, 400);
 
-    const up = await fetch(`${url}/api/intents/open-account`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: url }, body: JSON.stringify({ Spec: { Description: 'Open a new account.', Exemplars: ['start a brand new deposit relationship'], Twins: ['transfer-funds'], Acts: true, Floor: 0.75 } }) });
+    const up = await fetch(`${url}/api/intents/book-flight`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: url }, body: JSON.stringify({ Spec: { Description: 'Book a new flight.', Exemplars: ['start a brand new reservation'], Twins: ['issue-refund'], Acts: true, Floor: 0.75 } }) });
     assert.equal(up.status, 200);
     const ui = await up.json();
-    assert.deepEqual(ui.intent.Spec.Twins, ['transfer-funds']);
+    assert.deepEqual(ui.intent.Spec.Twins, ['issue-refund']);
 
-    // Twin warning now that transfer-funds exists but shares no words
+    // Twin warning now that issue-refund exists but shares no words
     assert.ok(ui.intent.Status.Warnings.some((w) => /shares no words/.test(w)), JSON.stringify(ui.intent.Status.Warnings));
 
-    const del = await fetch(`${url}/api/intents/open-account`, { method: 'DELETE', headers: { origin: url } });
+    const del = await fetch(`${url}/api/intents/book-flight`, { method: 'DELETE', headers: { origin: url } });
     assert.equal(del.status, 200);
-    const gone = await fetch(`${url}/api/intents/open-account`);
+    const gone = await fetch(`${url}/api/intents/book-flight`);
     assert.equal(gone.status, 404);
   });
 });
 
 test('revalidate resolves twin warnings once both intents exist', async () => {
   await withServer(async (url) => {
-    const created = await post(url, '/api/intents', { name: 'open-account', Spec: { Description: 'Open accounts.', Exemplars: ['start a brand new deposit relationship'], Twins: ['transfer-funds'] } });
+    const created = await post(url, '/api/intents', { name: 'book-flight', Spec: { Description: 'Book flights.', Exemplars: ['start a brand new reservation'], Twins: ['issue-refund'] } });
     const withWarn = await created.json();
     assert.ok(withWarn.intent.Status.Warnings.length > 0);
     const rv = await post(url, '/api/intents/revalidate', {});
@@ -111,10 +111,10 @@ test('GET/PUT /api/app-config: modelAIIntentConfig shape, loopback-only encoder,
   await withServer(async (url) => {
     const j = await (await fetch(`${url}/api/app-config`)).json();
     assert.deepEqual(j.config, { Disabled: false, IntentIDs: [], Encoder: { URL: 'http://127.0.0.1:7825/encoder', TimeoutMS: 2000, FailClosed: true } });
-    const put = await fetch(`${url}/api/app-config`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: url }, body: JSON.stringify({ IntentIDs: ['transfer-funds', 'pay-beneficiary'], Encoder: { URL: 'http://127.0.0.1:7825/encoder', TimeoutMS: 1500, FailClosed: false } }) });
+    const put = await fetch(`${url}/api/app-config`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: url }, body: JSON.stringify({ IntentIDs: ['issue-refund', 'rebook-flight'], Encoder: { URL: 'http://127.0.0.1:7825/encoder', TimeoutMS: 1500, FailClosed: false } }) });
     assert.equal(put.status, 200);
     const c = await put.json();
-    assert.deepEqual(c.config.IntentIDs, ['transfer-funds', 'pay-beneficiary']);
+    assert.deepEqual(c.config.IntentIDs, ['issue-refund', 'rebook-flight']);
     assert.equal(c.config.Encoder.FailClosed, false);
     const remote = await fetch(`${url}/api/app-config`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: url }, body: JSON.stringify({ Encoder: { URL: 'http://example.invalid:9999' } }) });
     assert.equal(remote.status, 400);
@@ -126,22 +126,22 @@ test('GET/PUT /api/app-config: modelAIIntentConfig shape, loopback-only encoder,
 test('POST /api/resolve: the six scenario decisions come out as advertised, with hops and scores', async () => {
   await withServer(async (url) => {
     const run = (action, intents, failClosed) => post(url, '/api/resolve', { action, intents, failClosed });
-    const r1 = await (await run('move 200 dollars from checking to savings', ['transfer-funds'])).json();
-    assert.equal(r1.decision, 'allow'); assert.equal(r1.matched, 'transfer-funds'); assert.ok(r1.hops.length >= 3);
+    const r1 = await (await run('refund my cancelled flight to my SkyMiles account', ['issue-refund'])).json();
+    assert.equal(r1.decision, 'allow'); assert.equal(r1.matched, 'issue-refund'); assert.ok(r1.hops.length >= 3);
 
-    const r2 = await (await run('show my account balance', ['check-balance'])).json();
-    assert.equal(r2.decision, 'deny'); assert.equal(r2.matched, 'check-balance'); assert.equal(r2.reason, 'intent_readonly');
+    const r2 = await (await run('show my itinerary', ['check-itinerary'])).json();
+    assert.equal(r2.decision, 'deny'); assert.equal(r2.matched, 'check-itinerary'); assert.equal(r2.reason, 'intent_readonly');
 
-    const r3 = await (await run('send money to my savings and to my landlord', ['transfer-funds', 'pay-beneficiary'])).json();
+    const r3 = await (await run('move my booking to the later flight and issue a refund for my cancelled booking', ['issue-refund', 'rebook-flight'])).json();
     assert.equal(r3.decision, 'deny'); assert.equal(r3.matched, null); assert.equal(r3.reason, 'ambiguous_twins');
 
-    const r4 = await (await run('book a flight to Chicago', ['transfer-funds'])).json();
+    const r4 = await (await run('what is the weather in Chicago', ['issue-refund'])).json();
     assert.equal(r4.decision, 'deny'); assert.equal(r4.reason, 'below_floor');
 
-    const r5 = await (await run('transfer funds between my accounts', [])).json();
+    const r5 = await (await run('refund my cancelled flight', [])).json();
     assert.equal(r5.decision, 'deny'); assert.equal(r5.reason, 'no_intents_selected');
 
-    const r6 = await (await run('book a flight to Chicago', ['transfer-funds'], false)).json();
+    const r6 = await (await run('what is the weather in Chicago', ['issue-refund'], false)).json();
     assert.equal(r6.decision, 'allow'); assert.equal(r6.reason, 'below_floor_failopen');
 
     const empty = await post(url, '/api/resolve', { action: '  ' });
@@ -154,9 +154,9 @@ test('POST /api/resolve: the six scenario decisions come out as advertised, with
 test('the workspace keeps intents apart: a delete in one workspace does not touch another', async () => {
   await withServer(async (url) => {
     const H = { 'x-workspace': 'visitor-a' };
-    await fetch(`${url}/api/intents/check-balance`, { method: 'DELETE', headers: { origin: url, ...H } });
+    await fetch(`${url}/api/intents/check-itinerary`, { method: 'DELETE', headers: { origin: url, ...H } });
     const a = (await (await fetch(`${url}/api/intents`, { headers: H })).json());
-    assert.deepEqual(a.intents.map((i) => i.ObjectMeta.Name).sort(), ['pay-beneficiary', 'transfer-funds']);
+    assert.deepEqual(a.intents.map((i) => i.ObjectMeta.Name).sort(), ['issue-refund', 'rebook-flight']);
     const b = (await (await fetch(`${url}/api/intents`, { headers: { 'x-workspace': 'visitor-b' } })).json());
     assert.equal(b.intents.length, 3);
     const badWs = await fetch(`${url}/api/intents`, { headers: { 'x-workspace': 'BAD WORKSPACE' } });
@@ -183,7 +183,7 @@ test('encoder probe: /api/encoder/info is the KServe v2 model_info shape; /api/e
 
 test('reset restores the seed: delete everything, reset, all three are back', async () => {
   await withServer(async (url) => {
-    for (const n of ['transfer-funds', 'pay-beneficiary', 'check-balance']) await fetch(`${url}/api/intents/${n}`, { method: 'DELETE', headers: { origin: url } });
+    for (const n of ['issue-refund', 'rebook-flight', 'check-itinerary']) await fetch(`${url}/api/intents/${n}`, { method: 'DELETE', headers: { origin: url } });
     assert.equal((await (await fetch(`${url}/api/intents`)).json()).intents.length, 0);
     const rs = await post(url, '/api/reset', {});
     assert.equal(rs.status, 200);

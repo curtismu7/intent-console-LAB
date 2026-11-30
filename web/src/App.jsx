@@ -154,7 +154,7 @@ export default function App() {
             </section>
           </div>
         )}
-        {tab === "diagram" && <DiagramTab vertical="retail" resetSignal={resetSignal} />}
+        {tab === "diagram" && <DiagramTab vertical="airlines" resetSignal={resetSignal} />}
         {tab === "facts" && (
           <section data-testid="tab-facts">
             <div className="duo">

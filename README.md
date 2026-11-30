@@ -5,6 +5,8 @@ Repo: https://github.com/curtismu7/intent-console-LAB
 
 The PingOne Privilege console has an **AI Intents** page: an admin names a purpose for an agent action, gives example phrases, sets a similarity floor, declares twin intents it must be told apart from, and marks whether the intent authorizes an action. Applications then select intents, and every agent action is matched against them through an encoder sidecar. This lab rebuilds that page as a simulation.
 
+**Default story: AirGuard Airlines** (a fictional airline, vertical `airlines`). A fresh run opens with its cast (`AirGuard Airlines`, agent `passenger-chat-agent`, host `airguard`) and three airline intents. The older packs stay selectable: `retail` (Northwind Retail), `health` (Contoso Health) and `finance` (Fabrikam Bank) with `?vertical=`, or a git-ignored `customer.config.json` (copy `customer.config.example.json`). An unknown vertical id falls back to `airlines`.
+
 Catalog id **D134** (next free in the registry, 2026-11-18; D130 belongs to pf-privilege-obo-lab).
 
 ## What is measured and what is simulated
@@ -18,9 +20,9 @@ Catalog id **D134** (next free in the registry, 2026-11-18; D130 belongs to pf-p
 ## What it teaches
 
 1. **Intents turn "what did the agent do" into "what was the agent for".** An action carries no purpose label; the intent set gives it one.
-2. **Twins make ambiguity explicit.** `transfer-funds` and `pay-beneficiary` are declared twins: an action landing over both floors within 0.05 of each other is **refused, not guessed** — money must not move on a coin flip.
-3. **Acts separates describing from authorizing.** `check-balance` (Acts=false) can match an action and still deny it: reading is not writing.
-4. **Fail-closed vs fail-open.** With `FailClosed` off, unmatched text sails through as "no intent matched" — the lab shows why that is a bad default on a payments app.
+2. **Twins make ambiguity explicit.** `issue-refund` and `rebook-flight` are declared twins: an action landing over both floors within 0.05 of each other is **refused, not guessed** — a refund must not go out on a coin flip.
+3. **Acts separates describing from authorizing.** `check-itinerary` (Acts=false) can match an action and still deny it: reading is not writing.
+4. **Fail-closed vs fail-open.** With `FailClosed` off, unmatched text sails through as "no intent matched" — the lab shows why that is a bad default on a refund app.
 5. **Empty selection means no policy.** An app that selects no intents has no intent resolution; fail-closed denies everything. There is no "empty means all".
 
 ## Run it

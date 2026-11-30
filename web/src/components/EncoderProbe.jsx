@@ -4,7 +4,7 @@ import React from "react";
 // and the honest stand-in note. Bounded like the server: 4 texts, 2000 chars each.
 export default function EncoderProbe() {
   const [info, setInfo] = React.useState(null);
-  const [texts, setTexts] = React.useState("move 200 dollars from checking to savings\nbook a flight to Chicago");
+  const [texts, setTexts] = React.useState("refund my cancelled flight to my SkyMiles account\nwhat is the weather in Chicago");
   const [result, setResult] = React.useState(null);
   const [error, setError] = React.useState(null);
   const [busy, setBusy] = React.useState(false);

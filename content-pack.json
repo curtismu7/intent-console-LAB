@@ -45,7 +45,7 @@
     {
       "id": "fail-closed",
       "term": "Fail-closed",
-      "definition": "Encoder.FailClosed on: when no intent matches, deny. Off (fail-open): allow with \"no intent matched\" — shown in the lab as a bad default for a payments app.",
+      "definition": "Encoder.FailClosed on: when no intent matches, deny. Off (fail-open): allow with \"no intent matched\" — shown in the lab as a bad default for a refund app.",
       "aliases": [
         "fail-open"
       ]
@@ -89,7 +89,7 @@
     {
       "id": "try-readonly-deny",
       "label": "Scenario 2: A read-only intent refuses a write-shaped action",
-      "description": "check-balance is Acts=false. The lab reads that as \"describes, does not authorize\": an action matched only by it is denied as read-only.",
+      "description": "check-itinerary is Acts=false. The lab reads that as \"describes, does not authorize\": an action matched only by it is denied as read-only.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -103,7 +103,7 @@
     {
       "id": "try-twins-ambiguous",
       "label": "Scenario 3: Twin intents within a hair are ambiguous",
-      "description": "transfer-funds and pay-beneficiary are declared twins. An action that lands over both floors with less than 0.05 between them is refused rather than guessed — money must not move on a coin flip.",
+      "description": "issue-refund and rebook-flight are declared twins. An action that lands over both floors with less than 0.05 between them is refused rather than guessed — a refund must not go out on a coin flip.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -145,7 +145,7 @@
     {
       "id": "try-failopen",
       "label": "Scenario 6: Fail-open lets unmatched text through",
-      "description": "With Encoder.FailClosed=false, an action under every floor is allowed with \"no intent matched\" — the lab shows why fail-open on a payments app is a bad default.",
+      "description": "With Encoder.FailClosed=false, an action under every floor is allowed with \"no intent matched\" — the lab shows why fail-open on a refund app is a bad default.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -200,12 +200,12 @@
     {
       "id": "S02",
       "title": "A read-only intent refuses a write-shaped action",
-      "say": "check-balance is Acts=false. The lab reads that as \"describes, does not authorize\": an action matched only by it is denied as read-only."
+      "say": "check-itinerary is Acts=false. The lab reads that as \"describes, does not authorize\": an action matched only by it is denied as read-only."
     },
     {
       "id": "S03",
       "title": "Twin intents within a hair are ambiguous",
-      "say": "transfer-funds and pay-beneficiary are declared twins. An action that lands over both floors with less than 0.05 between them is refused rather than guessed — money must not move on a coin flip."
+      "say": "issue-refund and rebook-flight are declared twins. An action that lands over both floors with less than 0.05 between them is refused rather than guessed — a refund must not go out on a coin flip."
     },
     {
       "id": "S04",
@@ -220,7 +220,7 @@
     {
       "id": "S06",
       "title": "Fail-open lets unmatched text through",
-      "say": "With Encoder.FailClosed=false, an action under every floor is allowed with \"no intent matched\" — the lab shows why fail-open on a payments app is a bad default."
+      "say": "With Encoder.FailClosed=false, an action under every floor is allowed with \"no intent matched\" — the lab shows why fail-open on a refund app is a bad default."
     }
   ]
 }

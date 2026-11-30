@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- AirGuard Airlines is the default vertical: a fourth cast pack `airlines` (retail, health and finance stay selectable), the seed intents are `issue-refund` / `rebook-flight` (twins) and `check-itinerary` (Acts=false), the story, diagram, resolver and encoder-probe text are airline wording, and the Diagram tab asks for the `airlines` pack. Real mode, the tenant's intents and the encoder wire are unchanged.
+
 ## 0.1.0 (2026-11-18)
 
 - New lab: the Privilege console's AI Intents page as a standalone simulation. Console-shaped AIIntent CRUD (`Spec { Description, Exemplars, Twins, Patterns, Acts, Floor }`, `Status { Validation, Error, ValidatedAt, Warnings }` — measured from the console swagger `imodelAIIntent*`/`modelAIIntent*` on 2026-11-18), a per-app `modelAIIntentConfig` (IntentIDs + Encoder URL/TimeoutMS/FailClosed), and a lab-invented resolution engine (score → Floor → Twins → Acts → FailClosed) with the lab's own reading stated on every decision hop.
