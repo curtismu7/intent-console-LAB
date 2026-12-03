@@ -6,7 +6,6 @@ import "./components/JsonPane.css";
 import "./th-bridge.css";
 import "./top-menu/top-menu.css";
 import "./components/VerifyMark.css";
-import "./components/JsonPane.css";
 import "./app.css";
 
 createRoot(document.getElementById("root")).render(<App />);

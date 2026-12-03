@@ -48,6 +48,23 @@ describe("final-UI shell controls", () => {
     expect(screen.getByRole("button", { name: "Mock", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("keeps active diagram text at the canonical minimum and imports JsonPane styles once", () => {
+    const minimum = /font-size:\s*var\(--font-size-xs\)/;
+    for (const [file, selectors] of Object.entries({
+      "components/PatternDiagram.css": ["pat-node__sub"],
+      "components/diagram/DiagramControls.css": ["dc-zoom-label", "dc-step-label", "dc-ctrl-btn"],
+      "components/diagram/StepTimeSelector.css": ["dc-steptime-label", "dc-steptime-select"],
+    })) {
+      const css = fs.readFileSync(`${process.cwd()}/src/${file}`, "utf8");
+      for (const selector of selectors) {
+        const rule = css.match(new RegExp(`\\.${selector}\\s*\\{[^}]+\\}`))?.[0];
+        expect(rule, `${file}: .${selector}`).toMatch(minimum);
+      }
+    }
+    const main = fs.readFileSync(`${process.cwd()}/src/main.jsx`, "utf8");
+    expect(main.match(/import "\.\/components\/JsonPane\.css";/g)).toHaveLength(1);
+  });
+
   it("uses the canonical segmented mode and View menu with working text size", async () => {
     const user = userEvent.setup();
     render(<App />);
