@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import TopMenu from "./top-menu/TopMenu.jsx";
+import { applyFontSize } from "./top-menu/TopMenu.jsx";
+import CompactTopMenu from "./components/CompactTopMenu.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
 import IntentTable from "./components/IntentTable.jsx";
 import IntentForm from "./components/IntentForm.jsx";
@@ -7,7 +8,6 @@ import Resolver from "./components/Resolver.jsx";
 import EncoderProbe from "./components/EncoderProbe.jsx";
 import DiagramTab from "./components/DiagramTab.jsx";
 import TalkTrack from "./components/TalkTrack.jsx";
-import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 import { workspaceId } from "./workspace";
 
@@ -18,6 +18,17 @@ const MODE_LINES = {
   mock: "SIMULATION: the intent table, encoder and diagram are mock/stand-in (a hashed character-trigram vector, not a trained model) and the mock engine is lab-invented. In Real mode only the decision comes from the tenant's live AI Gateway.",
   real: "REAL MODE: each Resolve probe is sent to the tenant's live AI Gateway and the verdict shown is the gateway's own (allow, agent refusal, AI Guard block); the lab's own engine only shows a projection beside it. The intent table, the encoder probe and the diagram are still simulations.",
 };
+
+const stored = (key, fallback, allowed) => {
+  try {
+    const value = localStorage.getItem(key) ?? fallback;
+    return allowed.includes(value) ? value : fallback;
+  } catch { return fallback; }
+};
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* View still works without storage. */ } };
+const storedTheme = () => stored("icl.theme", "auto", ["auto", "light", "dark"]);
+const storedFontSize = () => stored("icl.font", "M", ["S", "M", "L"]);
+const typing = (target) => !!target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable);
 
 const TABS = [
   { id: "story", label: "Story" },
@@ -35,13 +46,27 @@ export default function App() {
   const [error, setError] = useState(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [present, setPresent] = useState(false);
-  const [talkOpen, setTalkOpen] = useState(false);
-  const [theme, setTheme] = useState(() => (localStorage.getItem("theme") || "auto"));
+  const [navigationKey, setNavigationKey] = useState(0);
+  const [theme, setTheme] = useState(() => storedTheme());
+  const [fontSize, setFontSize] = useState(() => storedFontSize());
+  const [shelfUrl, setShelfUrl] = useState(null);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme === "auto" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
-    localStorage.setItem("theme", theme);
+    if (theme === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+    remember("icl.theme", theme);
   }, [theme]);
+  useEffect(() => { applyFontSize(fontSize); remember("icl.font", fontSize); }, [fontSize]);
+  useEffect(() => { fetch("/api/shelf").then(r => r.json()).then(j => setShelfUrl(j.shelfUrl || null)).catch(() => setShelfUrl(null)); }, []);
+  useEffect(() => {
+    const on = (event) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"], .rn-backdrop, .fd-backdrop') || event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return;
+      if (event.key.toLowerCase() === "p") setPresent(value => !value);
+      else if (event.key === "Escape") setPresent(false);
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
 
   const loadAll = useCallback(async () => {
     try {
@@ -84,9 +109,15 @@ export default function App() {
     await loadAll();
   };
 
+  const select = (id) => { setTab(id); try { window.history.replaceState(null, "", `#${id}`); } catch { /* Navigation remains usable. */ } };
+
   const reset = async () => {
     await fetch("/api/reset", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    select("story");
+    setEditing(null);
+    window.scrollTo({ top: 0, behavior: "instant" });
     setResetSignal((n) => n + 1);
+    setNavigationKey((n) => n + 1);
     await loadAll();
   };
 
@@ -103,35 +134,40 @@ export default function App() {
 
   if (error && !story) return <p className="app-error">The lab could not start: {error}</p>;
   if (!story || !config) return <p className="muted">Loading…</p>;
+  const navigation = <nav className="shell-bar__nav sheet__nav" aria-label="Lab sections">{TABS.map(t => <a key={t.id} href={`#${t.id}`} aria-current={tab === t.id ? "page" : undefined} onClick={event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); select(t.id); setNavigationKey(n => n + 1);
+  }}>{t.label}</a>)}</nav>;
 
   return (
     <div className={present ? "app app--presenter" : "app"}>
       <header className="shell-bar">
         <span className="shell-brand">
-          <span className="shell-logo">AI</span>
-          AI Intents Console Lab
-          <span className={`shell-badge ${info?.mode === "real" ? "shell-badge--real" : ""}`} data-testid="mode-badge">{info?.mode ?? "…"}</span>
+          <span className="shell-logo" aria-hidden="true">AI</span>
+          <span className="shell-brand__text"><h1>AI Intents Console Lab</h1></span>
+          <span hidden data-testid="mode-badge">{info?.mode ?? "…"}</span>
         </span>
-        <nav className="shell-nav" aria-label="Tabs">
-          {TABS.map((t) => (
-            <a key={t.id} href={`#${t.id}`} aria-current={tab === t.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); setTab(t.id); }}>{t.label}</a>
-          ))}
-        </nav>
-        <TopMenu
-          mode={{ value: info?.mode ?? "mock", onChange: setMode, realAvailable: info?.realAvailable, realHint: info?.realHint }}
+        <CompactTopMenu
+          navigationKey={navigationKey}
+          verify={<VerifyMark id="intent-console-lab" />}
+          postman={{ repo: "curtismu7/intent-console-LAB", slug: "intent-console-lab" }}
+          mode={{ value: info?.mode ?? "mock", onChange: setMode, realAvailable: info?.realAvailable ?? null, realHint: info?.realHint }}
           theme={{ value: theme, onChange: setTheme }}
+          fontSize={{ value: fontSize, onChange: setFontSize }}
           present={{ active: present, onToggle: () => setPresent((p) => !p) }}
-          talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((t) => !t) }}
+          talkTrack={{ active: tab === "facts", onToggle: () => select("facts") }}
+          shelfUrl={shelfUrl || undefined}
+          help={{ href: "https://github.com/curtismu7/intent-console-LAB#readme" }}
           onReset={reset}
           version={info?.version ? `v${info.version}` : undefined}
         >
-          <ShelfLink />
-          <VerifyMark id="intent-console-lab" />
-        </TopMenu>
+          {navigation}
+          <button type="button" className="tbtn app-postman-sheet" data-testid="app-postman-sheet" onClick={() => document.querySelector('[data-testid="postman-download"]')?.click()}>Postman</button>
+        </CompactTopMenu>
       </header>
       <main className="page">
         <p className="intro" data-testid="intro">{story.intro}</p>
-        <p className="keys">Workspace {workspaceId()} · everything simulated · no tenant, no outbound network</p>
+        <p className="keys" data-testid="workspace-disclosure">Workspace {workspaceId()} · {info?.mode === "real" ? "Real resolver: the tenant AI Gateway decides; the intent table, encoder probe and diagram remain simulated" : "Mock engine, stand-in encoder and diagram; no tenant or outbound network"}</p>
         {error && <p className="field-error" data-testid="app-error" role="alert">{error}</p>}
         {tab === "story" && (
           <div className="story" data-testid="tab-story">
@@ -157,6 +193,7 @@ export default function App() {
         {tab === "diagram" && <DiagramTab vertical="airlines" resetSignal={resetSignal} />}
         {tab === "facts" && (
           <section data-testid="tab-facts">
+            {present && <aside className="presenter-say" data-testid="presenter-say" aria-label="Talk track">{story.talkTrack.map(t => <p key={t.id}><strong>{t.title}.</strong> {t.say}</p>)}</aside>}
             <div className="duo">
             <div className="panel">
               <h2>Facts — what is measured, what is not</h2>
@@ -175,7 +212,7 @@ export default function App() {
               </ol>
             </div>
             </div>
-            {talkOpen && <div className="panel"><h2>Talk track</h2><TalkTrack talk={story.talkTrack.map((t, i) => ({ ...t, id: i }))} /></div>}
+            <div className="panel"><h2>Talk track</h2><TalkTrack talk={story.talkTrack.map((t, i) => ({ ...t, id: i }))} /></div>
           </section>
         )}
       </main>

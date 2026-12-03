@@ -11,8 +11,9 @@ const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "mode-modal"
 describe("vendored mode-modal", () => {
   it("matches mode-modal.sha256, and nothing else is in the folder", () => {
     const pins = fs.readFileSync(path.join(dir, "mode-modal.sha256"), "utf8").split("\n").filter((l) => /^[0-9a-f]{64}\s/.test(l)).map((l) => l.split(/\s+/));
-    expect(pins.map(([, f]) => f).sort()).toEqual(["ModeModal.jsx", "mode-modal.css"]);
+    expect(fs.readFileSync(path.join(dir, "mode-modal.sha256"), "utf8")).toContain("da1b968c1eb3b4824cc2a685fb261a6a5669a052");
+    expect(pins.map(([, f]) => f).sort()).toEqual(["ModeModal.jsx", "ModeModal.test.jsx", "mode-modal.css"]);
     for (const [h, f] of pins) expect(createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex"), f).toBe(h);
-    expect(fs.readdirSync(dir).sort()).toEqual(["ModeModal.jsx", "mode-modal.css", "mode-modal.sha256"]);
+    expect(fs.readdirSync(dir).sort()).toEqual(["ModeModal.jsx", "ModeModal.test.jsx", "README.md", "mode-modal.css", "mode-modal.sha256"]);
   });
 });
