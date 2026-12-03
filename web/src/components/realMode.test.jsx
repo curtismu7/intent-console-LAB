@@ -64,7 +64,7 @@ describe("Story landing tab (UI-RELAYOUT-PATTERN)", () => {
     expect(screen.getByRole("heading", { name: "Resolve one action" })).toBeInTheDocument();
   });
 
-  it("the Facts tab pairs Facts and Scenarios in a .duo", async () => {
+  it("the Facts tab pairs Facts and Scenarios, with its Talk track open", async () => {
     const user = userEvent.setup();
     stubFetch();
     render(<App />);
@@ -72,6 +72,11 @@ describe("Story landing tab (UI-RELAYOUT-PATTERN)", () => {
     await user.click(screen.getByRole("link", { name: "Facts & Talk" }));
     expect(screen.getByTestId("tab-facts").querySelector(".duo")).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Facts — what is measured, what is not" })).toBeInTheDocument();
+    expect(screen.queryByTestId("resolver")).toBeNull();
+    expect(screen.queryByTestId("encoder-probe")).toBeNull();
+    await user.click(screen.getByRole("link", { name: "Story" }));
+    expect(screen.getByTestId("resolver")).toBeInTheDocument();
+    expect(screen.getByTestId("encoder-probe")).toBeInTheDocument();
   });
 });
 
@@ -82,7 +87,7 @@ describe("mode switch reloads all data (rule 19)", () => {
     render(<App />);
     await screen.findByTestId("intro");
     const before = { mode: calls.mode, info: calls.info, intents: calls.intents, cfg: calls.appConfig };
-    await user.selectOptions(screen.getByTestId("mode-select"), "real");
+    await user.click(screen.getByTestId("mode-real"));
     await waitFor(() => expect(calls.mode).toBe(before.mode + 1));
     await waitFor(() => expect(calls.info).toBeGreaterThan(before.info));
     await waitFor(() => expect(calls.intents).toBeGreaterThan(before.intents));
@@ -95,17 +100,17 @@ describe("mode switch reloads all data (rule 19)", () => {
     stubFetch({ modeStatus: 409 });
     render(<App />);
     await screen.findByTestId("intro");
-    await user.selectOptions(screen.getByTestId("mode-select"), "real");
+    await user.click(screen.getByTestId("mode-real"));
     expect(await screen.findByTestId("app-error")).toHaveTextContent(/real_not_configured|set the gateway settings/i);
   });
 });
 
 describe("Real disabled with how-to tooltip", () => {
-  it("the Real option is disabled and carries the realHint while realAvailable is false", async () => {
+  it("the Real option is aria-disabled and carries the realHint while realAvailable is false", async () => {
     stubFetch({ infoBody: info({ realAvailable: false, realHint: "Set AI_GATEWAY_URL and its bearer in the lab's .env and restart the lab." }) });
     render(<App />);
     const opt = await screen.findByTestId("mode-real");
-    expect(opt).toBeDisabled();
+    expect(opt).toHaveAttribute("aria-disabled", "true");
     expect(opt).toHaveAttribute("title", "Set AI_GATEWAY_URL and its bearer in the lab's .env and restart the lab.");
   });
 

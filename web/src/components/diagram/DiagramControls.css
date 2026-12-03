@@ -35,7 +35,7 @@
 .dc-zoom-btn:disabled { color: var(--muted); cursor: not-allowed; }
 
 .dc-zoom-label {
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--th-text);
   min-width: 2.8rem;
@@ -57,7 +57,7 @@
 
 /* Step nav block */
 .dc-step-label {
-  font-size: 0.82rem;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--th-status-info-text);
   background: var(--th-status-info-bg);
@@ -75,7 +75,7 @@
   padding: 0.25rem 0.7rem;
   border: none;
   border-radius: var(--btn-radius);
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;

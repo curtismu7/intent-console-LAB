@@ -61,7 +61,7 @@ describe("the Real-or-mock modal", () => {
     stubFetch("mock");
     render(<App />);
     fireEvent.click(await screen.findByTestId("mode-modal-ok"));
-    await user.selectOptions(screen.getByTestId("mode-select"), "real");
+    await user.click(screen.getByTestId("mode-real"));
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
   });
 
