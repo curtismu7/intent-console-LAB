@@ -145,7 +145,7 @@ export default function App() {
         <span className="shell-brand">
           <span className="shell-logo" aria-hidden="true">AI</span>
           <span className="shell-brand__text"><h1>AI Intents Console Lab</h1></span>
-          <span hidden data-testid="mode-badge">{info?.mode ?? "…"}</span>
+          <span className={`shell-badge ${info?.mode === "real" ? "shell-badge--real" : ""}`} data-testid="mode-badge">{info?.mode ?? "…"}</span>
         </span>
         <CompactTopMenu
           navigationKey={navigationKey}

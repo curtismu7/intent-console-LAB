@@ -35,6 +35,19 @@ describe("final-UI shell controls", () => {
     expect(css).toMatch(/@container shell \(min-width: 600px\) and \(max-width: 1099px\)\s*\{[^]*?\.shell-bar \.top-menu \.seg, \.shell-bar \.top-menu__row\s*\{\s*flex-wrap:\s*nowrap/);
   });
 
+  it("uses canonical sizing aliases and keeps a visible source badge beside the mode control", async () => {
+    const css = fs.readFileSync(`${process.cwd()}/src/app.css`, "utf8");
+    for (const [legacy, canonical] of [["font-size-base", "fs-md"], ["font-size-xs", "fs-xs"], ["font-size-sm", "fs-sm"], ["font-size-lg", "fs-lg"], ["font-size-xl", "fs-xl"], ["font-size-2xs", "fs-xs"], ["font-size-3xs", "fs-xs"], ["radius-sm", "r-sm"], ["radius-md", "r-md"], ["radius-lg", "r-lg"], ["radius-pill", "r-pill"], ["font-sans", "font-primary"], ["btn-radius", "r-lg"]]) {
+      expect(css, `--${legacy} must map to canonical --${canonical}`).toMatch(new RegExp(`--${legacy}:\\s*var\\(--${canonical}\\)`));
+    }
+    render(<App />);
+    await screen.findByTestId("intro");
+    expect(screen.getByTestId("mode-badge")).toBeVisible();
+    expect(screen.getByTestId("mode-badge")).toHaveClass("shell-badge");
+    expect(screen.getByTestId("mode-badge")).toHaveTextContent("mock");
+    expect(screen.getByRole("button", { name: "Mock", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("uses the canonical segmented mode and View menu with working text size", async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -1,4 +1,8 @@
 html { font-size: var(--fs, 16px); }
+:root { /* Local compatibility aliases; canonical standalone-ui owns the sizing values. */
+  --font-sans: var(--font-primary); --font-size-base: var(--fs-md); --font-size-xs: var(--fs-xs); --font-size-sm: var(--fs-sm); --font-size-lg: var(--fs-lg); --font-size-xl: var(--fs-xl); --font-size-2xs: var(--fs-xs); --font-size-3xs: var(--fs-xs);
+  --radius-sm: var(--r-sm); --radius-md: var(--r-md); --radius-lg: var(--r-lg); --radius-pill: var(--r-pill); --btn-radius: var(--r-lg);
+}
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--th-bg-page); color: var(--th-text); font-family: var(--font-sans); font-size: var(--font-size-base); }
 code { font-family: var(--font-mono); font-size: var(--font-size-2xs); }

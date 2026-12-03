@@ -78,8 +78,8 @@ export default function CompactTopMenu({ navigationKey = 0, verify, ...props }) 
     if (!external || event.defaultPrevented) return;
     dismiss();
   }}>
-    <TopMenu {...props}>{props.children.map((child) => isValidElement(child) && child.type === "nav"
-      ? cloneElement(child, { onClickCapture: navigate })
+    <TopMenu {...props}>{props.children.map((child, index) => isValidElement(child) && child.type === "nav"
+      ? cloneElement(child, { key: child.key ?? index, onClickCapture: navigate })
       : child)}</TopMenu>
     {sheetNode && verify ? createPortal(verify, sheetNode) : null}
   </span>;
