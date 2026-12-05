@@ -4,6 +4,16 @@ State as of 2026-11-19. Everything here is on the SE cluster (context `us`), nam
 `ping-devops-curtismuir`, tenant `0428ba4f-169c-436b-aff9-b230496e0e3b` (Privilege console
 `https://local.procyon.ai:8643`).
 
+> **Removed from the cluster 2026-12-05.** The in-cluster encoder (section 2 below:
+> `deploy/intent-encoder`, `svc/intent-encoder`, `svc/intent-encoder-8597`, ConfigMap
+> `intent-encoder-shim`) was deleted from `ping-devops-curtismuir` because nothing called it:
+> no logs since it started and no ingress traffic in the week before. The cluster gateways now
+> sync from tenant `5bfb4e12`, not `0428ba4f`, and they never called the encoder anyway (see
+> `BUG-AIINTENT-PROJECTION.md`).
+> The encoder URL below no longer resolves. To bring it back, run
+> `kubectl --context us apply -f deploy/intent-encoder-k8s.yaml` (that file has no
+> `intent-encoder-8597` service). Everything else on this page is the 2026-11-19/20 record.
+
 ## What is deployed
 
 ### 1. Real embedding model (already existed)
@@ -42,7 +52,7 @@ State as of 2026-11-19. Everything here is on the SE cluster (context `us`), nam
      the Mac's `/etc/hosts` entry for `local.ping-devops.com`)
    - in-cluster: `svc/intent-encoder` (and `intent-encoder-8597`) in
      `ping-devops-curtismuir` — verified serving real nomic embeddings from the
-     gateway's namespace.
+     gateway's namespace. (Removed 2026-12-05; see the note at the top.)
 2. **The console UI config is done.** Via the console UI (not the API — the explorer
    key lost its grant when the local gateway session cycled): intents
    `transfer_funds`, `pay_beneficiary`, `check_balance` recreated and **Valid**; the
